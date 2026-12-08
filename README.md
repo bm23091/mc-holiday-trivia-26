@@ -5,7 +5,7 @@ Open `index.html` in a browser to run the scorekeeper. No build step or external
 ## Run a game
 
 1. Open **Scorekeeper**, select a team, and enter its name. Use up to ten team slots.
-2. Pick a round and enter the points earned. Enter `0` for no credit and leave unscored items blank. The optional wager sets the question's maximum. Without a wager, the maximum is 4 points in rounds 1 and 2 and 8 points in rounds 3 and 4.
+2. Assign a wager to each question before grading it. Rounds 1 and 2 use 1, 3, 5, and 7 points. Rounds 3 and 4 use 2, 4, 6, and 8 points. Each team can use each value once per round. **Correct** awards the wager, **Incorrect** awards zero, and **Partial credit** lets you enter a positive amount below the wager.
 3. For each of the four tracks in a music round, award 1 point for the song and 1 for the artist. Enter a single bonus of up to 1 point for the round. The halftime bonus allows up to 5 points. Enter the awarded final-question score directly.
 4. Open **Dashboard** for the current standings. **Full-screen board** opens a separate display that updates in the same browser profile. Move that tab to the projector or external display.
 5. In **Game options**, export the scores as CSV or download a JSON backup. Restore a JSON backup to move a game to a different browser or computer.
