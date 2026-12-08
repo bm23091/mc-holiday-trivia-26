@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Run your trivia night with up to ten teams, music scoring, and a live scoreboard.">
+  <meta name="theme-color" content="#18162d">
+  <title>Trivia Night Scorekeeper</title>
+  <style>:root {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #211e36;
+  background: #f2f0f8;
+  font-synthesis: none;
+  --navy: #18162d;
+  --ink: #211e36;
+  --muted: #625d75;
+  --violet: #5334b4;
+  --border: #e4e0ee;
+  --pale: #f4f0ff;
+  --lime: #e9fa96;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 290px; }
+button, input, select { font: inherit; }
+a { color: inherit; text-decoration: none; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid #8964ff; outline-offset: 3px; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 5; transform: translateY(-140%); background: white; padding: .75rem; }
+.skip:focus { transform: none; }
+.shell { width: min(1240px, calc(100% - 64px)); margin-inline: auto; }
+.topbar { background: var(--navy); color: white; }
+.top-inner { display: flex; align-items: center; min-height: 73px; gap: clamp(20px, 3.7vw, 55px); }
+.brand { display: inline-flex; align-items: center; gap: 11px; white-space: nowrap; font-size: 1.1rem; font-weight: 780; letter-spacing: -.035em; }
+.brand-icon { display: grid; place-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--lime); color: var(--navy); font-size: 1.35rem; font-weight: 850; }
+.nav, .top-actions { display: flex; gap: 7px; align-items: center; }
+.nav a { padding: 9px 12px; color: #cbc6da; border-radius: 8px; font-size: .875rem; font-weight: 650; }
+.nav a:hover, .nav a[aria-current='page'] { background: #312a4b; color: white; }
+.top-actions { margin-left: auto; gap: 10px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; padding: 8px 13px; border: 1px solid #555069; border-radius: 9px; color: inherit; background: transparent; font-size: .875rem; font-weight: 690; white-space: nowrap; }
+.top-actions .button:hover { background: #312a4b; }
+.display-link { color: var(--lime); }
+.game-menu { position: relative; }
+.game-menu summary { list-style: none; }
+.game-menu summary::-webkit-details-marker { display: none; }
+.chevron { width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); }
+.menu-panel { position: absolute; z-index: 2; top: calc(100% + 9px); right: 0; display: grid; width: 223px; padding: 6px; background: white; color: var(--ink); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 32px #18162d24; }
+.menu-panel button { text-align: left; font-size: .875rem; padding: 10px; background: none; border: 0; border-radius: 6px; color: inherit; }
+.menu-panel button:hover { background: var(--pale); }
+.menu-panel .danger-text { color: #9b2745; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 184px; margin-block: 31px 24px; padding: 29px 34px; border-radius: 18px; color: white; background: linear-gradient(110deg, #282044 15%, #36236a 69%, #45288a); }
+.hero::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 35%; opacity: .3; background: repeating-radial-gradient(ellipse at 94% 14%, transparent 0 23px, #a48cf9 24px 25px, transparent 26px 38px); mask-image: linear-gradient(90deg, transparent, black 46%); }
+.hero h1 { margin: 0 0 7px; font-size: clamp(2.1rem, 4vw, 3.35rem); line-height: 1.06; letter-spacing: -.065em; }
+.hero p { max-width: 36rem; margin: 0; color: #e5def5; line-height: 1.55; }
+.hero-stats { display: flex; gap: 10px; align-self: center; flex-shrink: 0; }
+.hero-stats > div { min-width: 140px; min-height: 95px; padding: 15px 16px; border: 1px solid #ffffff38; border-radius: 12px; background: #21163d90; }
+.stat-label { display: block; font-size: .875rem; font-weight: 650; color: #e5def5; }
+.hero-stats strong { display: block; margin-top: 2px; color: var(--lime); font-size: 1.9rem; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.hero-stats strong span { font-size: 1rem; color: #d9d1e9; }
+.work-area { display: grid; grid-template-columns: minmax(195px, 240px) minmax(0, 1fr); align-items: start; gap: 20px; }
+.panel { background: #fff; border: 1px solid var(--border); border-radius: 15px; box-shadow: 0 2px 3px #24184408; }
+h2, h3 { margin: 0; letter-spacing: -.035em; line-height: 1.2; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.3rem; }
+.team-panel { padding: 19px 14px 14px; }
+.team-panel h2 { margin-inline: 6px; margin-bottom: 12px; }
+.team-list { display: grid; gap: 4px; }
+.mobile-team, .button.mobile-display { display: none; }
+.team-button { display: grid; grid-template-columns: 31px minmax(0,1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 6px; min-height: 43px; color: var(--ink); border: 1px solid transparent; border-radius: 9px; background: transparent; text-align: left; }
+.team-button:hover { background: #f7f5fa; }
+.team-button[aria-pressed='true'] { background: var(--pale); color: #473086; border-color: #dfd5ff; }
+.team-badge { display: grid; place-items: center; height: 29px; border-radius: 7px; background: #eeebf5; color: #504764; font-size: .875rem; font-weight: 730; }
+.team-button[aria-pressed='true'] .team-badge { color: #fff; background: var(--violet); }
+.team-label { font-size: .875rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-score { padding-right: 3px; font-size: .875rem; font-weight: 740; color: var(--violet); font-variant-numeric: tabular-nums; }
+.entry-head { display: flex; align-items: center; justify-content: space-between; gap: 14px 22px; padding: 22px 25px 18px; }
+.entry-head h2 { overflow-wrap: anywhere; }
+.entry-head p, .board-heading p, .round-head p { color: var(--muted); margin: 6px 0 0; font-size: .9375rem; line-height: 1.5; }
+.name-field { display: grid; gap: 5px; font-size: .875rem; font-weight: 680; flex: 0 0 min(240px, 39%); }
+input:not([type='file']), select { min-width: 0; width: 100%; min-height: 41px; padding: 7px 11px; border: 1px solid #d9d3e7; border-radius: 8px; color: var(--ink); background: #fff; }
+input::placeholder { color: #777087; opacity: 1; }
+input[aria-invalid='true'] { border-color: #b53150; background: #fff5f7; }
+.round-list { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 0 25px 17px; border-bottom: 1px solid var(--border); }
+.round-tab { min-height: 36px; padding: 7px 11px; border: 1px solid #e8e3f0; border-radius: 8px; background: #f8f6fb; color: #514964; font-size: .875rem; font-weight: 680; white-space: nowrap; }
+.round-tab:hover { border-color: #baa4ed; }
+.round-tab[aria-pressed='true'] { background: var(--violet); color: white; border-color: var(--violet); }
+.round-area { padding: 21px 25px 25px; }
+.round-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.round-total { color: var(--violet); background: var(--pale); padding: 8px 10px; border-radius: 8px; white-space: nowrap; font-weight: 730; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.score-grid { display: grid; grid-template-columns: minmax(115px, 1fr) repeat(2, minmax(90px, 135px)); align-items: center; column-gap: 14px; }
+.score-grid.single { grid-template-columns: minmax(130px, 1fr) minmax(75px, 135px); }
+.score-row { display: contents; }
+.grid-head { padding: 9px 0; font-size: .875rem; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--border); }
+.item-label { font-weight: 670; font-size: .9375rem; }
+.item-label, .grid-cell { min-height: 53px; align-content: center; border-bottom: 1px solid var(--border); }
+.grid-cell { padding-block: 6px; }
+.select-wrap { position: relative; display: block; }
+.select-wrap select { appearance: none; padding-right: 25px; }
+.select-wrap::after { content: ''; position: absolute; right: 13px; top: calc(50% - 4px); width: 7px; height: 7px; border: solid #635972; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+.music-bonus { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 9px 12px; background: #f6f4fa; border-radius: 8px; font-weight: 670; }
+.music-bonus input { width: 110px; }
+.entry-error { color: #9b2745; margin: 9px 0 0; font-size: .875rem; }
+.round-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--muted); font-size: .875rem; }
+.round-footer strong { color: var(--ink); }
+.light { color: var(--ink); border-color: #d9d3e7; background: white; }
+.light:hover { background: var(--pale); }
+.notice { color: #44277a; background: #ede6ff; border: 1px solid #dcd0fa; border-radius: 8px; padding: 10px 15px; }
+.board-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px; }
+.table-scroll { overflow: auto; max-width: 100%; border-radius: 0 0 15px 15px; }
+table { border-collapse: collapse; width: 100%; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+thead { background: #ebe6f6; color: #49415f; }
+th, td { padding: 13px 12px; text-align: right; white-space: nowrap; }
+thead th { font-size: .875rem; }
+th:first-child, td:first-child { padding-left: 23px; }
+th:last-child, td:last-child { padding-right: 23px; }
+tbody tr:nth-child(even) { background: #faf8fd; }
+tbody tr + tr { border-top: 1px solid #efecf5; }
+table th[scope='row'], table th.team-col { text-align: left; min-width: 136px; }
+th[scope='row'] { white-space: normal; overflow-wrap: anywhere; }
+td:last-child { color: var(--violet); font-weight: 800; }
+td.position { color: #645a79; }
+.empty-row td { padding: 30px 24px; text-align: left; color: var(--muted); font-weight: 500; }
+.footer { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin: 20px 0 25px; color: var(--muted); font-size: .875rem; }
+.footer a { color: var(--violet); text-decoration: underline; }
+dialog { width: min(420px, calc(100vw - 30px)); border: 1px solid var(--border); border-radius: 15px; padding: 24px; color: var(--ink); box-shadow: 0 14px 55px #18162d40; }
+dialog::backdrop { background: #18162d8c; }
+dialog p { line-height: 1.5; color: var(--muted); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.important { background: var(--violet); border-color: var(--violet); color: white; }
+body.projector { background: var(--navy); }
+.projector .topbar { display: none; }
+.projector .button.mobile-display { display: none; }
+.projector .hero { margin-top: 25px; }
+.projector .board-panel { width: 100%; }
+.projector th, .projector td { font-size: clamp(1rem, 1.4vw, 1.65rem); padding-block: 16px; }
+.projector .footer, .projector .footer a { color: #e5def5; }
+@media (max-width: 950px) {
+  .shell { width: calc(100% - 36px); }
+  .top-inner { gap: 18px; }
+  .work-area { grid-template-columns: 186px minmax(0, 1fr); gap: 13px; }
+  .hero { padding-inline: 25px; }
+  .hero-stats > div { min-width: 122px; padding-inline: 12px; }
+}
+@media (max-width: 690px) {
+  .shell { width: calc(100% - 26px); }
+  .top-inner { min-height: 0; flex-wrap: wrap; padding-block: 10px; gap: 7px 12px; }
+  .nav { order: 3; width: 100%; }
+  .nav a { padding: 8px 10px; }
+  .display-link { display: none; }
+  .hero { margin-block: 16px 15px; padding: 20px 16px; flex-direction: column; align-items: flex-start; gap: 15px; }
+  .hero-stats { align-self: stretch; }
+  .hero-stats > div { flex: 1; min-width: 0; min-height: 0; padding: 8px 11px; }
+  .hero-stats strong { font-size: 1.45rem; }
+  .work-area { grid-template-columns: minmax(0, 1fr); }
+  .team-panel { display: flex; align-items: center; gap: 14px; padding: 10px 15px; }
+  .team-panel h2 { font-size: 1.08rem; margin: 0; }
+  .team-list { display: none; }
+  .mobile-team { display: block; flex: 1; min-width: 0; }
+  .button.mobile-display { display: inline-flex; }
+  .entry-head { flex-direction: column; align-items: stretch; padding: 16px 15px 13px; }
+  .round-list { padding: 0 15px 13px; }
+  .round-area { padding: 16px 15px; }
+  .round-head { gap: 6px; }
+  .score-grid { column-gap: 7px; grid-template-columns: minmax(75px, 1fr) repeat(2, minmax(61px, 100px)); }
+  .score-grid.single { grid-template-columns: minmax(110px, 1fr) minmax(60px, 100px); }
+  .board-heading { padding: 16px; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to scorekeeper</a>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="#scorekeeper"><span class="brand-icon" aria-hidden="true">?</span> Trivia Night</a>
+      <nav class="nav" aria-label="Views">
+        <a href="#scorekeeper" id="score-link">Scorekeeper</a>
+        <a href="#dashboard" id="board-link">Dashboard</a>
+      </nav>
+      <div class="top-actions">
+        <a class="button display-link" href="#display" target="_blank" rel="noopener">Full-screen board</a>
+        <details class="game-menu">
+          <summary class="button">Game options <span class="chevron" aria-hidden="true"></span></summary>
+          <div class="menu-panel">
+            <button id="save-backup" type="button">Download game backup</button>
+            <button id="load-backup" type="button">Restore game backup</button>
+            <button id="download-csv" type="button">Export scores as CSV</button>
+            <button id="reset-game" class="danger-text" type="button">Start a new game</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Trivia scorekeeper</h1>
+        <p id="page-intro">Enter points for up to 10 teams and follow the live standings.</p>
+      </div>
+      <div class="hero-stats">
+        <div><span class="stat-label">Teams in play</span><strong id="team-count">0<span> / 10</span></strong></div>
+        <div><span class="stat-label" id="lead-label">Leading score</span><strong id="lead-score">—</strong></div>
+      </div>
+    </section>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+    <section id="score-view" aria-label="Scorekeeper">
+      <div class="work-area">
+        <aside class="panel team-panel" aria-labelledby="teams-title">
+          <h2 id="teams-title">Teams</h2>
+          <div id="team-list" class="team-list" aria-label="Select a team"></div>
+          <div class="mobile-team select-wrap"><select id="team-select" aria-label="Select a team"></select></div>
+        </aside>
+        <section class="panel entry-panel" aria-labelledby="entry-title">
+          <div class="entry-head">
+            <div>
+              <h2 id="entry-title">Team 1 scorecard</h2>
+              <p>Blank scores are unscored. Enter 0 for no credit.</p>
+            </div>
+            <label class="name-field" for="team-name">Team name<input id="team-name" type="text" maxlength="60" autocomplete="off" placeholder="Enter a team name"></label>
+          </div>
+          <div class="round-list" id="round-list" aria-label="Select a round"></div>
+          <div class="round-area" id="round-area"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="board-view" class="panel board-panel" aria-labelledby="board-title" hidden>
+      <div class="board-heading">
+        <div><h2 id="board-title">Live standings</h2><p id="board-note"></p></div>
+        <a class="button light mobile-display" href="#display" target="_blank" rel="noopener">Full-screen board</a>
+        <button class="button light" id="full-screen" type="button" hidden>Enter full screen</button>
+      </div>
+      <div class="table-scroll" id="board-scroll" tabindex="0" role="region" aria-label="Team scores by round">
+        <table><thead id="board-headers"></thead><tbody id="board-body"></tbody></table>
+      </div>
+    </section>
+
+    <footer class="footer"><span id="storage-status" role="status">Scores are saved in this browser.</span><a href="#scorekeeper" id="back-to-entry" hidden>Back to scorekeeper</a></footer>
+  </main>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2><p id="confirm-text"></p>
+      <div class="dialog-actions"><button class="button light" value="cancel" autofocus>Cancel</button><button class="button important" id="confirm-accept" value="accept"></button></div>
+    </form>
+  </dialog>
+  <input type="file" id="backup-file" accept="application/json,.json" hidden>
+  <script>(() => {
+  'use strict';
+
+  const rounds = [
+    { title: 'Round 1', short: 'Round 1', wagers: [1, 2, 3, 4] },
+    { title: 'Music Round 1', short: 'Music 1', music: true },
+    { title: 'Round 2', short: 'Round 2', wagers: [1, 2, 3, 4] },
+    { title: 'Halftime Bonus', short: 'Halftime', cap: 5 },
+    { title: 'Round 3', short: 'Round 3', wagers: [2, 4, 6, 8] },
+    { title: 'Music Round 2', short: 'Music 2', music: true },
+    { title: 'Round 4', short: 'Round 4', wagers: [2, 4, 6, 8] },
+    { title: 'Final Question', short: 'Final', cap: Infinity },
+  ];
+  const teamLimit = 10;
+  const key = `trivia-night-scorekeeper-v1:${location.pathname.replace(/index\.html$/, '')}`;
+  const get = (id) => document.getElementById(id);
+  const countCells = (round) => round.wagers ? 4 : round.music ? 9 : 1;
+  const newTeam = () => ({ name: '', rounds: rounds.map((r) => ({ points: Array(countCells(r)).fill(null), ...(r.wagers ? { wagers: Array(4).fill(null) } : {}) })) });
+  const newGame = () => ({ version: 1, teams: Array.from({ length: teamLimit }, newTeam) });
+  const normalize = (number) => Number(number.toPrecision(15));
+  const sumScores = (points) => points.every((point) => point === null) ? null : normalize(points.reduce((sum, point) => sum + (point ?? 0), 0));
+  const scoreFormat = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 15 });
+  const format = (score) => score === null ? '—' : scoreFormat.format(score);
+  const pointsLabel = (score) => score === null ? '—' : `${format(score)} ${score === 1 ? 'pt' : 'pts'}`;
+  const teamName = (team, index) => team.name.trim() || `Team ${index + 1}`;
+  const maxScore = (round, data, index) => round.wagers ? (data.wagers[index] ?? round.wagers.at(-1)) : round.music ? 1 : round.cap;
+
+  function validScore(point, round, data, index) {
+    return point === null || (typeof point === 'number' && Number.isFinite(point) && point >= 0 && point <= maxScore(round, data, index) && (!round.music || index === 8 || Number.isInteger(point)));
+  }
+
+  function validateGame(candidate) {
+    if (candidate?.version !== 1 || !Array.isArray(candidate.teams) || candidate.teams.length !== teamLimit) throw new Error('Invalid backup');
+    for (const team of candidate.teams) {
+      if (typeof team?.name !== 'string' || team.name.length > 60 || !Array.isArray(team.rounds) || team.rounds.length !== rounds.length) throw new Error('Invalid team');
+      team.rounds.forEach((data, index) => {
+        const round = rounds[index];
+        if (!Array.isArray(data?.points) || data.points.length !== countCells(round)) throw new Error('Invalid scores');
+        if (round.wagers && (!Array.isArray(data.wagers) || data.wagers.length !== 4 || data.wagers.some((n) => n !== null && !round.wagers.includes(n)))) throw new Error('Invalid wagers');
+        if (data.points.some((point, slot) => !validScore(point, round, data, slot))) throw new Error('Invalid points');
+      });
+    }
+    return candidate;
+  }
+
+  function readGame() {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? validateGame(JSON.parse(raw)) : newGame();
+    } catch {
+      get('storage-status').textContent = 'Saved scores could not be loaded. You can restore a game backup.';
+      return newGame();
+    }
+  }
+
+  let game = readGame();
+  let selectedTeam = 0;
+  let selectedRound = 0;
+  let view = 'scorekeeper';
+
+  function saveGame() {
+    try {
+      localStorage.setItem(key, JSON.stringify(game));
+      get('storage-status').textContent = 'Scores are saved in this browser.';
+    } catch {
+      get('storage-status').textContent = 'Browser storage is unavailable. Download a game backup to keep your scores.';
+    }
+  }
+
+  function el(tag, className = '', text = '') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  function standings() {
+    return game.teams.map((team, index) => {
+      const scores = team.rounds.map((data) => sumScores(data.points));
+      return { index, name: teamName(team, index), scores, total: sumScores(scores), active: Boolean(team.name.trim()) || scores.some((score) => score !== null) };
+    });
+  }
+
+  function selectTeam(index) {
+    selectedTeam = index;
+    renderEntry();
+    refreshScores();
+  }
+
+  const teamButtons = game.teams.map((_, index) => {
+    const button = el('button', 'team-button');
+    button.type = 'button';
+    const label = el('span', 'team-label');
+    const total = el('span', 'chip-score');
+    total.setAttribute('aria-hidden', 'true');
+    button.append(el('span', 'team-badge', `${index + 1}`), label, total);
+    button.addEventListener('click', () => selectTeam(index));
+    get('team-list').append(button);
+    const option = el('option');
+    option.value = index;
+    get('team-select').append(option);
+    return { button, label, total, option };
+  });
+  get('team-select').addEventListener('change', (event) => selectTeam(Number(event.target.value)));
+
+  const roundButtons = rounds.map((round, index) => {
+    const button = el('button', 'round-tab', round.short);
+    button.type = 'button';
+    button.setAttribute('aria-label', round.title);
+    button.addEventListener('click', () => {
+      selectedRound = index;
+      renderRound();
+      refreshScores();
+    });
+    get('round-list').append(button);
+    return button;
+  });
+
+  function updateEntryHeader() {
+    const team = game.teams[selectedTeam];
+    get('entry-title').textContent = `${teamName(team, selectedTeam)} scorecard`;
+  }
+
+  function renderEntry() {
+    get('team-name').value = game.teams[selectedTeam].name;
+    updateEntryHeader();
+    renderRound();
+  }
+
+  function setEntryError(input, message) {
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+    const error = get('entry-error');
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  function scoreInput(round, data, slot, label) {
+    const input = el('input');
+    input.type = 'number';
+    input.min = '0';
+    input.step = 'any';
+    input.inputMode = 'decimal';
+    input.placeholder = '—';
+    input.setAttribute('aria-label', label);
+    input.setAttribute('aria-describedby', 'entry-error');
+    if (Number.isFinite(maxScore(round, data, slot))) input.max = maxScore(round, data, slot);
+    input.value = data.points[slot] ?? '';
+    input.addEventListener('input', () => {
+      const cap = maxScore(round, data, slot);
+      const score = input.value === '' ? null : input.valueAsNumber;
+      if (input.validity.badInput || !validScore(score, round, data, slot)) {
+        const allowed = Number.isFinite(cap) ? `from 0 to ${cap}` : 'of 0 or more';
+        setEntryError(input, `${label} needs a score ${allowed}. The last valid score is still saved.`);
+        return;
+      }
+      setEntryError(input, '');
+      data.points[slot] = score;
+      saveGame();
+      refreshScores();
+    });
+    input.addEventListener('blur', () => {
+      if (!input.hasAttribute('aria-invalid')) return;
+      input.value = data.points[slot] ?? '';
+      setEntryError(input, '');
+    });
+    return input;
+  }
+
+  function choice(label, options, current) {
+    const select = el('select');
+    select.setAttribute('aria-label', label);
+    const empty = el('option', '', '—');
+    empty.value = '';
+    select.append(empty);
+    for (const value of options) {
+      const option = el('option', '', `${value}`);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = current ?? '';
+    const wrap = el('span', 'select-wrap');
+    wrap.append(select);
+    return { select, wrap };
+  }
+
+  function addRow(grid, label, cells) {
+    const row = el('div', 'score-row');
+    row.append(el('span', 'item-label', label));
+    for (const cell of cells) {
+      const wrapper = el('div', 'grid-cell');
+      wrapper.append(cell);
+      row.append(wrapper);
+    }
+    grid.append(row);
+  }
+
+  function renderRound() {
+    const round = rounds[selectedRound];
+    const data = game.teams[selectedTeam].rounds[selectedRound];
+    const area = get('round-area');
+    const heading = el('div', 'round-head');
+    const copy = el('div');
+    const instruction = round.wagers
+      ? 'Enter full or partial credit. An optional wager sets the maximum for that question.'
+      : round.music ? 'Award 1 point for each correct song and artist. Add up to 1 bonus point for the round.'
+      : selectedRound === 3 ? 'Award up to 5 points for the halftime question.' : 'Enter the points you awarded for the final question.';
+    copy.append(el('h3', '', round.title), el('p', '', instruction));
+    const total = el('span', 'round-total');
+    total.id = 'round-total';
+    heading.append(copy, total);
+    const grid = el('div', round.wagers || round.music ? 'score-grid' : 'score-grid single');
+    const columns = round.wagers ? ['Question', 'Wager', 'Points earned'] : round.music ? ['Track', 'Song', 'Artist'] : ['Question', 'Points earned'];
+    for (const column of columns) grid.append(el('span', 'grid-head', column));
+    area.replaceChildren(heading, grid);
+
+    if (round.wagers) {
+      for (let slot = 0; slot < 4; slot++) {
+        const label = `Question ${slot + 1}`;
+        const points = scoreInput(round, data, slot, `${label} points`);
+        const wager = choice(`${label} wager`, round.wagers, data.wagers[slot]);
+        wager.select.setAttribute('aria-describedby', 'entry-error');
+        wager.select.addEventListener('change', () => {
+          const proposed = wager.select.value === '' ? null : Number(wager.select.value);
+          const cap = proposed ?? round.wagers.at(-1);
+          if (data.points[slot] !== null && data.points[slot] > cap) {
+            wager.select.value = data.wagers[slot] ?? '';
+            setEntryError(points, `${label} already has ${format(data.points[slot])} points. Lower the score before choosing that wager.`);
+            return;
+          }
+          data.wagers[slot] = proposed;
+          points.max = cap;
+          setEntryError(points, '');
+          saveGame();
+        });
+        addRow(grid, label, [wager.wrap, points]);
+      }
+    } else if (round.music) {
+      for (let track = 0; track < 4; track++) {
+        const label = `Track ${track + 1}`;
+        const guesses = ['song', 'artist'].map((part, i) => {
+          const slot = 2 * track + i;
+          const { select, wrap } = choice(`${label} ${part} points`, [0, 1], data.points[slot]);
+          select.addEventListener('change', () => {
+            data.points[slot] = select.value === '' ? null : Number(select.value);
+            saveGame();
+            refreshScores();
+          });
+          return wrap;
+        });
+        addRow(grid, label, guesses);
+      }
+      const bonus = el('label', 'music-bonus', 'Round bonus (up to 1 point)');
+      bonus.append(scoreInput(round, data, 8, 'Round bonus'));
+      area.append(bonus);
+    } else {
+      addRow(grid, round.title, [scoreInput(round, data, 0, `${round.title} points`)]);
+    }
+
+    const error = el('p', 'entry-error');
+    error.id = 'entry-error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    const footer = el('div', 'round-footer');
+    const teamTotal = el('strong');
+    teamTotal.id = 'team-total';
+    footer.append(el('span', '', 'Team total'), teamTotal);
+    area.append(error, footer);
+  }
+
+  function renderBoard(sorted) {
+    const body = get('board-body');
+    body.replaceChildren();
+    if (!sorted.length) {
+      const row = el('tr', 'empty-row');
+      const cell = el('td', '', view === 'display' ? 'Standings will appear when the host adds a team or enters a score.' : 'Add a team name or enter a score on the Scorekeeper tab to start the standings.');
+      cell.colSpan = 11;
+      row.append(cell);
+      body.append(row);
+      return;
+    }
+    let rank = null;
+    let priorTotal = null;
+    sorted.forEach((team, index) => {
+      if (team.total !== null && team.total !== priorTotal) rank = index + 1;
+      priorTotal = team.total;
+      const row = el('tr');
+      const name = el('th', '', team.name);
+      name.scope = 'row';
+      row.append(el('td', 'position', team.total === null ? '—' : `${rank}`), name);
+      for (const score of [...team.scores, team.total]) row.append(el('td', '', format(score)));
+      body.append(row);
+    });
+  }
+
+  function refreshScores() {
+    const allTeams = standings();
+    const active = allTeams.filter((team) => team.active).sort((a, b) => (b.total ?? -1) - (a.total ?? -1) || a.index - b.index);
+    get('team-count').firstChild.textContent = active.length;
+    const leader = active[0]?.total ?? null;
+    get('lead-label').textContent = leader !== null && active.filter((team) => team.total === leader).length > 1 ? 'Tied lead' : 'Leading score';
+    get('lead-score').textContent = format(leader);
+    for (const team of allTeams) {
+      const { button, label, total, option } = teamButtons[team.index];
+      label.textContent = team.name;
+      total.textContent = format(team.total);
+      button.title = team.name;
+      button.setAttribute('aria-label', team.name);
+      button.setAttribute('aria-pressed', team.index === selectedTeam);
+      option.textContent = team.name;
+    }
+    get('team-select').value = selectedTeam;
+    roundButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === selectedRound));
+    const current = allTeams[selectedTeam];
+    get('round-total').textContent = pointsLabel(current.scores[selectedRound]);
+    get('round-total').setAttribute('aria-label', `Round total ${pointsLabel(current.scores[selectedRound])}`);
+    get('team-total').textContent = pointsLabel(current.total);
+    if (view !== 'scorekeeper') renderBoard(active);
+  }
+
+  function navigate() {
+    const hash = location.hash.slice(1);
+    view = hash === 'dashboard' || hash === 'display' ? hash : 'scorekeeper';
+    get('score-view').hidden = view !== 'scorekeeper';
+    get('board-view').hidden = view === 'scorekeeper';
+    get('full-screen').hidden = view !== 'display' || !document.fullscreenEnabled;
+    get('back-to-entry').hidden = view !== 'display';
+    document.body.classList.toggle('projector', view === 'display');
+    get('page-title').textContent = view === 'scorekeeper' ? 'Trivia scorekeeper' : 'Trivia scoreboard';
+    get('page-intro').textContent = view === 'scorekeeper' ? 'Enter points for up to 10 teams and follow the live standings.' : 'Compare team scores across all rounds as points come in.';
+    get('board-note').textContent = 'Ranked by total points. Teams with equal scores share a rank.';
+    for (const [name, id] of [['scorekeeper', 'score-link'], ['dashboard', 'board-link']]) {
+      if (view === name) get(id).setAttribute('aria-current', 'page');
+      else get(id).removeAttribute('aria-current');
+    }
+    refreshScores();
+  }
+
+  function notice(message) {
+    get('notice').textContent = message;
+    get('notice').hidden = !message;
+  }
+
+  function download(name, contents, mime) {
+    const url = URL.createObjectURL(new Blob([contents], { type: mime }));
+    const link = el('a');
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function csvCell(value) {
+    if (value === null) return '';
+    if (typeof value === 'number') return String(value);
+    const safe = /^[\s\uFEFF]*[=+@-]/.test(value) ? `'${value}` : value;
+    return `"${safe.replaceAll('"', '""')}"`;
+  }
+
+  function confirmAction(title, text, label) {
+    const dialog = get('confirm-dialog');
+    get('confirm-title').textContent = title;
+    get('confirm-text').textContent = text;
+    get('confirm-accept').textContent = label;
+    dialog.returnValue = 'cancel';
+    dialog.showModal();
+    return new Promise((resolve) => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'accept'), { once: true }));
+  }
+
+  function replaceGame(nextGame, message) {
+    game = nextGame;
+    selectedTeam = 0;
+    selectedRound = 0;
+    saveGame();
+    renderEntry();
+    refreshScores();
+    notice(message);
+  }
+
+  const headers = el('tr');
+  for (const title of ['Rank', 'Team', ...rounds.map((round) => round.short), 'Total']) {
+    const col = el('th', title === 'Team' ? 'team-col' : '', title);
+    col.scope = 'col';
+    headers.append(col);
+  }
+  get('board-headers').append(headers);
+  get('team-name').addEventListener('input', (event) => {
+    game.teams[selectedTeam].name = event.target.value;
+    updateEntryHeader();
+    saveGame();
+    refreshScores();
+  });
+  get('save-backup').addEventListener('click', () => download('trivia-game.json', JSON.stringify(game, null, 2), 'application/json'));
+  get('load-backup').addEventListener('click', () => get('backup-file').click());
+  get('backup-file').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const backup = validateGame(JSON.parse(await file.text()));
+      if (await confirmAction('Restore this game?', 'Restoring replaces the team names and scores currently in this browser.', 'Restore game')) replaceGame(backup, 'Game restored.');
+    } catch {
+      notice('This file is not a valid Trivia Night game backup. Your scores are unchanged.');
+    }
+  });
+  get('download-csv').addEventListener('click', () => {
+    const rows = [['Team', ...rounds.map((round) => round.title), 'Total points']];
+    for (const team of standings().filter((item) => item.active)) rows.push([team.name, ...team.scores, team.total]);
+    download('trivia-scores.csv', `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`, 'text/csv;charset=utf-8');
+  });
+  get('reset-game').addEventListener('click', async () => {
+    if (await confirmAction('Start a new game?', 'This clears all team names and scores for the current game.', 'Start new game')) replaceGame(newGame(), 'New game started.');
+  });
+  document.querySelector('.menu-panel').addEventListener('click', (event) => {
+    if (event.target.closest('button')) document.querySelector('.game-menu').open = false;
+  });
+  get('full-screen').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      notice('Full screen is unavailable in this browser window.');
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    get('full-screen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Enter full screen';
+  });
+  window.addEventListener('hashchange', navigate);
+  window.addEventListener('storage', (event) => {
+    if (event.key !== key && event.key !== null) return;
+    game = readGame();
+    renderEntry();
+    refreshScores();
+  });
+  renderEntry();
+  navigate();
+})();
+</script>
+</body>
+</html>
