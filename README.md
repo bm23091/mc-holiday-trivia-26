@@ -4,7 +4,7 @@ Open `index.html` in a browser to run the scorekeeper. No build step or external
 
 ## Run a game
 
-1. Open **Scorekeeper**, select a team, and enter its name. Use up to ten team slots.
+1. Open **Scorekeeper** and use **Add team** to build your roster. Select a team to enter its name and points. **Remove team** removes the selected team and its points after you confirm.
 2. Assign a wager to each question before grading it. Rounds 1 and 2 use 1, 3, 5, and 7 points. Rounds 3 and 4 use 2, 4, 6, and 8 points. Each team can use each value once per round. **Correct** awards the wager, **Incorrect** awards zero, and **Partial credit** lets you enter a positive amount below the wager.
 3. For each of the four tracks in a music round, award 1 point for the song and 1 for the artist. Enter a single bonus of up to 1 point for the round. The halftime bonus allows up to 5 points. Enter the awarded final-question score directly.
 4. Open **Dashboard** for the current standings. **Full-screen board** opens a separate display that updates in the same browser profile. Move that tab to the projector or external display.
